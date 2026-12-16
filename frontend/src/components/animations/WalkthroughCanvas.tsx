@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -11,37 +10,24 @@ import {
 
 import { gsap } from "@/lib/gsap";
 
-import {
-  resizeCanvas,
-  drawImageCover,
-} from "@/lib/canvas";
+import { resizeCanvas, drawImageCover } from "@/lib/canvas";
 
 import {
   WALKTHROUGH_CONFIG,
   ANIMATION_TRANSITIONS,
 } from "@/constants/animation";
 
-import {
-  useImageSequence,
-} from "@/hooks/useImageSequence";
+import { useImageSequence } from "@/hooks/useImageSequence";
 
-import {
-  useScrollAnimation,
-} from "@/hooks/useScrollAnimation";
+import { useScrollAnimation } from "@/hooks/useScrollAnimation";
 
-import {
-  useAnimationStore,
-} from "@/store/animationStore";
+import { useAnimationStore } from "@/store/animationStore";
 
-import type {
-  AnimationPhase,
-} from "@/types/animation";
+import type { AnimationPhase } from "@/types/animation";
 
-import HeroSection from
-  "@/components/home/HeroSection";
+import HeroSection from "@/components/home/HeroSection";
 
-import ReceptionReveal from
-  "@/components/animations/ReceptionReveal";
+import ReceptionReveal from "@/components/animations/ReceptionReveal";
 
 interface WalkthroughCanvasProps {
   sectionRef: RefObject<HTMLElement | null>;
@@ -57,14 +43,8 @@ function clamp(value: number) {
   return Math.max(0, Math.min(1, value));
 }
 
-function rangeProgress(
-  value: number,
-  start: number,
-  end: number
-) {
-  return clamp(
-    (value - start) / (end - start)
-  );
+function rangeProgress(value: number, start: number, end: number) {
+  return clamp((value - start) / (end - start));
 }
 
 export default function WalkthroughCanvas({
@@ -74,23 +54,17 @@ export default function WalkthroughCanvas({
   onReady,
   onError,
 }: WalkthroughCanvasProps) {
-  const viewportRef =
-    useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
-  const canvasRef =
-    useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const heroRef =
-    useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
 
-  const receptionRef =
-    useRef<HTMLDivElement>(null);
+  const receptionRef = useRef<HTMLDivElement>(null);
 
-  const gradientRef =
-    useRef<HTMLDivElement>(null);
+  const gradientRef = useRef<HTMLDivElement>(null);
 
-  const currentImage =
-    useRef<HTMLImageElement | null>(null);
+  const currentImage = useRef<HTMLImageElement | null>(null);
 
   const requestedFrame = useRef(0);
 
@@ -98,58 +72,46 @@ export default function WalkthroughCanvas({
 
   const renderedFrame = useRef(-1);
 
-  const lastPhase =
-    useRef<AnimationPhase>("loading");
+  const lastPhase = useRef<AnimationPhase>("loading");
 
-  const requestVersion = useRef(0);
+  const pendingDraws = useRef(new Set<number>());
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
-  const [firstFrameReady, setFirstFrameReady] =
-    useState(false);
+  const [firstFrameReady, setFirstFrameReady] = useState(false);
 
   const config = WALKTHROUGH_CONFIG;
 
-  const {
-    getFrame,
-    loadFrame,
-    getNearestFrame,
-    preloadAround,
-  } = useImageSequence({
-    folder: mobile
-      ? config.mobilePath
-      : config.desktopPath,
+  const { getFrame, loadFrame, getNearestFrame, preloadAround } =
+    useImageSequence({
+      folder: mobile ? config.mobilePath : config.desktopPath,
 
-    frameCount: config.frameCount,
-    extension: config.extension,
-    padding: config.padding,
+      frameCount: config.frameCount,
+      extension: config.extension,
+      padding: config.padding,
 
-    cacheSize: mobile
-      ? config.mobileCacheSize
-      : config.cacheSize,
+      cacheSize: mobile ? config.mobileCacheSize : config.cacheSize,
 
-    preloadRadius: mobile
-      ? 5
-      : config.preloadRadius,
+      preloadRadius: mobile ? 10 : config.preloadRadius,
 
-    maxConcurrentRequests:
-      config.maxConcurrentRequests,
-  });
+      maxConcurrentRequests: config.maxConcurrentRequests,
+    });
 
-  const drawFrame = useCallback(
-    (
-      image: HTMLImageElement,
-      index: number
-    ) => {
-      const canvas = canvasRef.current;
+  const drawFrame = useCallback((image: HTMLImageElement, index: number) => {
+    const canvas = canvasRef.current;
 
-      if (!canvas) return;
+    if (!canvas) return;
 
-      currentImage.current = image;
-      renderedFrame.current = index;
+    currentImage.current = image;
+    renderedFrame.current = index;
 
-      drawImageCover(canvas, image);
-    },
-    []
-  );
+    drawImageCover(canvas, image);
+  }, []);
 
   // Maintain canvas resolution when the
   // viewport changes.
@@ -166,21 +128,17 @@ export default function WalkthroughCanvas({
         canvas,
         viewport.clientWidth,
         viewport.clientHeight,
-        config.maxPixelRatio
+        config.maxPixelRatio,
       );
 
       if (currentImage.current) {
-        drawImageCover(
-          canvas,
-          currentImage.current
-        );
+        drawImageCover(canvas, currentImage.current);
       }
     }
 
     resize();
 
-    const observer =
-      new ResizeObserver(resize);
+    const observer = new ResizeObserver(resize);
 
     observer.observe(viewport);
 
@@ -194,14 +152,12 @@ export default function WalkthroughCanvas({
     requestedFrame.current = 0;
     renderedFrame.current = -1;
 
-    const store =
-      useAnimationStore.getState();
+    const store = useAnimationStore.getState();
 
     store.setLoadingProgress(0);
 
     async function initialize() {
-      const firstImage =
-        await loadFrame(0, true);
+      const firstImage = await loadFrame(0, true);
 
       if (cancelled) return;
 
@@ -214,30 +170,21 @@ export default function WalkthroughCanvas({
 
       store.setLoadingProgress(20);
 
-      const count = Math.min(
-        config.preloadCount,
-        config.frameCount
-      );
+      const count = Math.min(config.preloadCount, config.frameCount);
 
       let completed = 1;
 
       const requests = [];
 
-      for (
-        let index = 1;
-        index < count;
-        index++
-      ) {
+      for (let index = 1; index < count; index++) {
         requests.push(
           loadFrame(index).then(() => {
             if (cancelled) return;
 
             completed++;
 
-            store.setLoadingProgress(
-              20 + (completed / count) * 80
-            );
-          })
+            store.setLoadingProgress(20 + (completed / count) * 80);
+          }),
         );
       }
 
@@ -270,208 +217,126 @@ export default function WalkthroughCanvas({
     (index: number) => {
       requestedFrame.current = index;
 
-      const version =
-        ++requestVersion.current;
-
-      const direction =
-        index >= previousFrame.current
-          ? 1
-          : -1;
+      const direction = index >= previousFrame.current ? 1 : -1;
 
       previousFrame.current = index;
 
       const cached = getFrame(index);
 
       if (cached) {
-        if (
-          renderedFrame.current !== index
-        ) {
+        if (renderedFrame.current !== index) {
           drawFrame(cached, index);
         }
       } else {
-        const nearest =
-          getNearestFrame(index);
+        const nearest = getNearestFrame(index);
 
         if (
           nearest &&
-          Math.abs(nearest.index - index) <= 3 &&
-          renderedFrame.current !==
-            nearest.index
+          Math.abs(nearest.index - index) <
+            Math.abs(renderedFrame.current - index) &&
+          renderedFrame.current !== nearest.index
         ) {
-          drawFrame(
-            nearest.image,
-            nearest.index
-          );
+          drawFrame(nearest.image, nearest.index);
         }
 
-        void loadFrame(index, true).then(
-          (image) => {
+        if (!pendingDraws.current.has(index)) {
+          pendingDraws.current.add(index);
+          void loadFrame(index, true).then((image) => {
+            pendingDraws.current.delete(index);
+            const target = requestedFrame.current;
             if (
+              mounted.current &&
               image &&
-              version === requestVersion.current &&
-              requestedFrame.current === index
+              Math.abs(index - target) <
+                Math.abs(renderedFrame.current - target)
             ) {
               drawFrame(image, index);
             }
-          }
-        );
+          });
+        }
       }
-
       preloadAround(index, direction);
     },
-    [
-      getFrame,
-      loadFrame,
-      getNearestFrame,
-      drawFrame,
-      preloadAround,
-    ]
+    [getFrame, loadFrame, getNearestFrame, drawFrame, preloadAround],
   );
 
   const renderProgress = useCallback(
     (rawProgress: number) => {
       const progress = clamp(rawProgress);
-
-      const index = Math.round(
-        progress *
-          (config.frameCount - 1)
-      );
-
+      const index = Math.round(progress * (config.frameCount - 1));
       renderFrame(index);
-
-      // Fade out the initial hero text.
       const heroOpacity =
         1 -
         rangeProgress(
           progress,
           ANIMATION_TRANSITIONS.heroFadeStart,
-          ANIMATION_TRANSITIONS.heroFadeEnd
+          ANIMATION_TRANSITIONS.heroFadeEnd,
         );
-
-      if (heroRef.current) {
+      const receptionOpacity = rangeProgress(
+        progress,
+        ANIMATION_TRANSITIONS.receptionRevealStart,
+        ANIMATION_TRANSITIONS.receptionRevealEnd,
+      );
+      if (heroRef.current)
         gsap.set(heroRef.current, {
           autoAlpha: heroOpacity,
           y: -30 * (1 - heroOpacity),
         });
-      }
-
-      // Reveal the reception text.
-      const receptionOpacity =
-        rangeProgress(
-          progress,
-          ANIMATION_TRANSITIONS.receptionRevealStart,
-          ANIMATION_TRANSITIONS.receptionRevealEnd
-        );
-
-      if (receptionRef.current) {
+      if (receptionRef.current)
         gsap.set(receptionRef.current, {
           autoAlpha: receptionOpacity,
           y: 30 * (1 - receptionOpacity),
         });
-      }
-
-      if (gradientRef.current) {
+      if (gradientRef.current)
         gsap.set(gradientRef.current, {
-          opacity: Math.max(
-            0.2,
-            heroOpacity,
-            receptionOpacity
-          ),
+          opacity: Math.max(0.2, heroOpacity, receptionOpacity),
         });
-      }
-
-      let phase: AnimationPhase;
-
-      if (progress === 0) {
-        phase = "hero";
-      } else if (
-        progress <
-        ANIMATION_TRANSITIONS.orbitEnd
-      ) {
-        phase = "orbit";
-      } else if (
-        progress <
-        ANIMATION_TRANSITIONS.receptionRevealStart
-      ) {
-        phase = "walkthrough";
-      } else if (progress < 1) {
-        phase = "reception";
-      } else {
-        phase = "completed";
-      }
-
-      const store =
-        useAnimationStore.getState();
-
+      const phase: AnimationPhase =
+        progress === 0
+          ? "hero"
+          : progress < ANIMATION_TRANSITIONS.orbitEnd
+            ? "orbit"
+            : progress < ANIMATION_TRANSITIONS.receptionRevealStart
+              ? "walkthrough"
+              : progress < 1
+                ? "reception"
+                : "completed";
+      const store = useAnimationStore.getState();
       if (lastPhase.current !== phase) {
         lastPhase.current = phase;
-
         store.setPhase(phase);
       }
-
-      store.setProgress(progress);
-
-      store.setCurrentFrame(index);
+      if (store.currentFrame !== index)
+        useAnimationStore.setState({ currentFrame: index, progress });
     },
-    [config.frameCount, renderFrame]
+    [config.frameCount, renderFrame],
   );
-
   useScrollAnimation({
     sectionRef,
-
-    enabled:
-      enabled && firstFrameReady,
-
-    scrollDistance:
-      config.scrollDistance,
-
+    enabled: enabled && firstFrameReady,
+    scrollDistance: config.scrollDistance,
     onProgress: renderProgress,
   });
-
   return (
     <div
       ref={viewportRef}
-      className="
-        absolute inset-0
-        overflow-hidden
-        bg-[#121310]
-      "
+      className="absolute inset-0 overflow-hidden bg-[#121310]"
     >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="
-          absolute inset-0
-          block h-full w-full
-        "
+        className="absolute inset-0 block h-full w-full"
       />
-
       <div
         ref={gradientRef}
-        className="
-          pointer-events-none
-          absolute inset-0 z-10
-        "
+        className="pointer-events-none absolute inset-0 z-10"
         style={{
           background:
-            "linear-gradient(" +
-            "180deg," +
-            "rgba(0,0,0,0.30) 0%," +
-            "transparent 35%," +
-            "transparent 50%," +
-            "rgba(0,0,0,0.75) 100%)",
+            "linear-gradient(180deg,rgba(0,0,0,0.30) 0%,transparent 35%,transparent 50%,rgba(0,0,0,0.75) 100%)",
         }}
       />
-
-      <HeroSection
-        ref={heroRef}
-        visible
-        showScrollIndicator
-      />
-
-      <ReceptionReveal
-        ref={receptionRef}
-      />
+      <HeroSection ref={heroRef} visible showScrollIndicator />
+      <ReceptionReveal ref={receptionRef} />
     </div>
   );
 }

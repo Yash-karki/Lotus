@@ -1,27 +1,16 @@
-
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-} from "react";
+import { useCallback, useEffect, useMemo } from "react";
 
-import type {
-  ImageSequenceConfig,
-} from "@/types/animation";
+import type { ImageSequenceConfig } from "@/types/animation";
 import { FrameCache } from "@/lib/frameCache";
 
 interface FrameRequest {
   index: number;
-  resolve: (
-    image: HTMLImageElement | null
-  ) => void;
+  resolve: (image: HTMLImageElement | null) => void;
 }
 
-export function useImageSequence(
-  config: ImageSequenceConfig
-) {
+export function useImageSequence(config: ImageSequenceConfig) {
   const {
     folder,
     frameCount,
@@ -41,10 +30,7 @@ export function useImageSequence(
         return `${folder}/${filename}.${extension}`;
       },
 
-      pending: new Map<
-        number,
-        Promise<HTMLImageElement | null>
-      >(),
+      pending: new Map<number, Promise<HTMLImageElement | null>>(),
 
       queue: [] as FrameRequest[],
 
@@ -52,12 +38,12 @@ export function useImageSequence(
 
       disposed: false,
     }),
-    [folder, extension, padding, frameCount, cacheSize]
+    [folder, extension, padding, frameCount, cacheSize],
   );
 
   const getFrame = useCallback(
     (index: number) => engine.cache.get(index) ?? null,
-    [engine]
+    [engine],
   );
 
   const processQueue = useCallback(
@@ -65,8 +51,7 @@ export function useImageSequence(
       if (engine.disposed) return;
 
       while (
-        engine.activeRequests <
-          maxConcurrentRequests &&
+        engine.activeRequests < maxConcurrentRequests &&
         engine.queue.length > 0
       ) {
         const request = engine.queue.shift();
@@ -79,14 +64,10 @@ export function useImageSequence(
 
         image.decoding = "async";
 
-        const finish = (
-          result: HTMLImageElement | null
-        ) => {
+        const finish = (result: HTMLImageElement | null) => {
           engine.activeRequests--;
 
-          engine.pending.delete(
-            request.index
-          );
+          engine.pending.delete(request.index);
 
           if (engine.disposed) {
             request.resolve(null);
@@ -102,31 +83,24 @@ export function useImageSequence(
           process();
         };
 
-        image.onload = () => finish(image);
+        image.onload = () => {
+          void image.decode().then(
+            () => finish(image),
+            () => finish(null),
+          );
+        };
 
         image.onerror = () => finish(null);
 
-        image.src = engine.getFramePath(
-          request.index
-        );
+        image.src = engine.getFramePath(request.index);
       }
     },
-    [
-      engine,
-      maxConcurrentRequests,
-    ]
+    [engine, maxConcurrentRequests],
   );
 
   const loadFrame = useCallback(
-    (
-      index: number,
-      priority = false
-    ): Promise<HTMLImageElement | null> => {
-      if (
-        index < 0 ||
-        index >= engine.frameCount ||
-        engine.disposed
-      ) {
+    (index: number, priority = false): Promise<HTMLImageElement | null> => {
+      if (index < 0 || index >= engine.frameCount || engine.disposed) {
         return Promise.resolve(null);
       }
 
@@ -136,23 +110,16 @@ export function useImageSequence(
         return Promise.resolve(cached);
       }
 
-      const pending =
-        engine.pending.get(index);
+      const pending = engine.pending.get(index);
 
       if (pending) {
         if (priority) {
-          const position =
-            engine.queue.findIndex(
-              (request) =>
-                request.index === index
-            );
+          const position = engine.queue.findIndex(
+            (request) => request.index === index,
+          );
 
           if (position >= 0) {
-            const [request] =
-              engine.queue.splice(
-                position,
-                1
-              );
+            const [request] = engine.queue.splice(position, 1);
 
             engine.queue.unshift(request);
           }
@@ -161,16 +128,11 @@ export function useImageSequence(
         return pending;
       }
 
-      let resolver!: (
-        image: HTMLImageElement | null
-      ) => void;
+      let resolver!: (image: HTMLImageElement | null) => void;
 
-      const promise =
-        new Promise<HTMLImageElement | null>(
-          (resolve) => {
-            resolver = resolve;
-          }
-        );
+      const promise = new Promise<HTMLImageElement | null>((resolve) => {
+        resolver = resolve;
+      });
 
       engine.pending.set(index, promise);
 
@@ -189,56 +151,39 @@ export function useImageSequence(
 
       return promise;
     },
-    [
-      engine,
-      getFrame,
-      processQueue,
-    ]
+    [engine, getFrame, processQueue],
   );
 
   const getNearestFrame = useCallback(
     (index: number) => engine.cache.getNearest(index) ?? null,
-    [engine]
+    [engine],
   );
 
   const preloadAround = useCallback(
     (index: number, direction = 1) => {
       // Remove queued frames that are no
       // longer close to the current position.
-      engine.queue = engine.queue.filter(
-        (request) => {
-          const keep =
-            Math.abs(
-              request.index - index
-            ) <= preloadRadius * 2;
+      engine.queue = engine.queue.filter((request) => {
+        const keep = Math.abs(request.index - index) <= preloadRadius * 2;
 
-          if (!keep) {
-            engine.pending.delete(
-              request.index
-            );
+        if (!keep) {
+          engine.pending.delete(request.index);
 
-            request.resolve(null);
-          }
-
-          return keep;
+          request.resolve(null);
         }
-      );
 
-      for (
-        let offset = 1;
-        offset <= preloadRadius;
-        offset++
-      ) {
-        void loadFrame(
-          index + offset * direction
-        );
+        return keep;
+      });
 
-        void loadFrame(
-          index - offset * direction
-        );
+      for (let offset = 1; offset <= preloadRadius; offset++) {
+        void loadFrame(index + offset * direction);
+      }
+
+      for (let offset = 1; offset <= 4; offset++) {
+        void loadFrame(index - offset * direction);
       }
     },
-    [engine, loadFrame, preloadRadius]
+    [engine, loadFrame, preloadRadius],
   );
 
   useEffect(() => {

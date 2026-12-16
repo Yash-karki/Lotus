@@ -1,4 +1,3 @@
-
 export const ORBIT_CONFIG = {
   src: "/animations/orbit/orbit.mp4",
   poster: "/animations/orbit/poster.webp",
@@ -27,14 +26,14 @@ export const WALKTHROUGH_CONFIG = {
   scrub: true,
 
   // Initial frame loading.
-  preloadCount: 12,
+  preloadCount: 20,
 
   // Preload nearby frames.
-  preloadRadius: 8,
+  preloadRadius: 16,
 
   // Memory-optimized frame cache.
-  cacheSize: 24,
-  mobileCacheSize: 16,
+  cacheSize: 48,
+  mobileCacheSize: 24,
 
   // Parallel image loading.
   maxConcurrentRequests: 6,
@@ -43,7 +42,7 @@ export const WALKTHROUGH_CONFIG = {
   mobileBreakpoint: 768,
 
   // High-resolution canvas rendering.
-  maxPixelRatio: 2,
+  maxPixelRatio: 1.5,
 } as const;
 
 export const ANIMATION_TRANSITIONS = {
@@ -53,7 +52,7 @@ export const ANIMATION_TRANSITIONS = {
   // Replace with actual extraction output.
   orbitEnd: 0.5,
 
-  receptionRevealStart: 0.90,
+  receptionRevealStart: 0.9,
   receptionRevealEnd: 0.98,
 } as const;
 
