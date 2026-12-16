@@ -1,0 +1,42 @@
+:root {
+  /* Brand colours */
+  --gold: #c6a66b;
+  --gold-light: #e4c994;
+  --gold-dark: #a48750;
+
+  /* Neutral colours */
+  --obsidian: #121310;
+  --ivory: #f7f3eb;
+  --beige: #e4d9c7;
+  --stone-muted: #77736b;
+  --white: #ffffff;
+
+  /* Navbar */
+  --navbar-height: 76px;
+  --navbar-top: 24px;
+  --navbar-width: 92%;
+  --navbar-max-width: 1440px;
+
+  /* Layout */
+  --container-width: 1440px;
+  --section-spacing: clamp(70px, 9vw, 140px);
+
+  /* Animation */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layer management */
+  --z-canvas: 1;
+  --z-overlay: 10;
+  --z-content: 20;
+  --z-navbar: 100;
+  --z-loader: 200;
+  --z-modal: 300;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --navbar-height: 64px;
+    --navbar-top: 14px;
+    --navbar-width: 94%;
+  }
+}
