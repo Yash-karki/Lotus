@@ -1,4 +1,3 @@
-
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
@@ -6,29 +5,18 @@ import { spawnSync } from "node:child_process";
 
 const ROOT = process.cwd();
 
-const ORBIT_VIDEO = path.join(
-  ROOT,
-  "public/animations/orbit/orbit.mp4"
-);
-
 const WALKTHROUGH_VIDEO = path.join(
   ROOT,
-  "public/animations/walkthrough/walkthrough.mp4"
+  "public/animations/walkthrough/walkthrough.mp4",
 );
 
-const DESKTOP_DIR = path.join(
-  ROOT,
-  "public/animations/walkthrough/desktop"
-);
+const DESKTOP_DIR = path.join(ROOT, "public/animations/walkthrough/desktop");
 
-const MOBILE_DIR = path.join(
-  ROOT,
-  "public/animations/walkthrough/mobile"
-);
+const MOBILE_DIR = path.join(ROOT, "public/animations/walkthrough/mobile");
 
 const POSTER_PATH = path.join(
   ROOT,
-  "public/animations/orbit/poster.webp"
+  "public/animations/walkthrough/poster.webp",
 );
 
 // ==========================================
@@ -51,9 +39,7 @@ const MOBILE = {
 
 const POSTER_QUALITY = 96;
 
-const TEMP_DIR = fs.mkdtempSync(
-  path.join(os.tmpdir(), "lotus-animation-")
-);
+const TEMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "lotus-animation-"));
 
 // ==========================================
 // EXECUTE FFMPEG
@@ -62,16 +48,10 @@ const TEMP_DIR = fs.mkdtempSync(
 function runFFmpeg(args) {
   const result = spawnSync(
     "ffmpeg",
-    [
-      "-hide_banner",
-      "-loglevel", "error",
-      "-nostdin",
-      "-y",
-      ...args,
-    ],
+    ["-hide_banner", "-loglevel", "error", "-nostdin", "-y", ...args],
     {
       stdio: "inherit",
-    }
+    },
   );
 
   if (result.error) {
@@ -101,16 +81,19 @@ function getVideoInfo(filePath) {
   const result = spawnSync(
     "ffprobe",
     [
-      "-v", "error",
-      "-select_streams", "v:0",
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
       "-show_entries",
       "stream=width,height,r_frame_rate:format=duration,size,bit_rate",
-      "-of", "json",
+      "-of",
+      "json",
       filePath,
     ],
     {
       encoding: "utf8",
-    }
+    },
   );
 
   if (result.error) {
@@ -118,18 +101,14 @@ function getVideoInfo(filePath) {
   }
 
   if (result.status !== 0) {
-    throw new Error(
-      `Unable to inspect video: ${filePath}`
-    );
+    throw new Error(`Unable to inspect video: ${filePath}`);
   }
 
   const data = JSON.parse(result.stdout);
   const stream = data.streams?.[0];
 
   if (!stream) {
-    throw new Error(
-      `No video stream found: ${filePath}`
-    );
+    throw new Error(`No video stream found: ${filePath}`);
   }
 
   return {
@@ -149,23 +128,15 @@ function getVideoInfo(filePath) {
 function printVideoInfo(name, info) {
   console.log(`\n${name}`);
   console.log("------------------------------");
-  console.log(
-    `Resolution: ${info.width} × ${info.height}`
-  );
+  console.log(`Resolution: ${info.width} × ${info.height}`);
 
-  console.log(
-    `Duration: ${info.duration.toFixed(2)} seconds`
-  );
+  console.log(`Duration: ${info.duration.toFixed(2)} seconds`);
 
   console.log(`Frame rate: ${info.fps}`);
 
-  console.log(
-    `Bitrate: ${(info.bitrate / 1000000).toFixed(2)} Mbps`
-  );
+  console.log(`Bitrate: ${(info.bitrate / 1000000).toFixed(2)} Mbps`);
 
-  console.log(
-    `File size: ${(info.size / 1024 / 1024).toFixed(2)} MB`
-  );
+  console.log(`File size: ${(info.size / 1024 / 1024).toFixed(2)} MB`);
 }
 
 // ==========================================
@@ -189,7 +160,6 @@ function createFilter(width, height) {
 
     // Reset timestamps before concatenation.
     "setpts=PTS-STARTPTS",
-
   ].join(",");
 }
 
@@ -203,32 +173,40 @@ function extractVideo(
   width,
   height,
   quality,
-  startNumber = 1
+  startNumber = 1,
 ) {
   fs.mkdirSync(directory, {
     recursive: true,
   });
 
   runFFmpeg([
-    "-i", videoPath,
+    "-i",
+    videoPath,
 
-    "-map", "0:v:0",
+    "-map",
+    "0:v:0",
 
-    "-vf", createFilter(width, height),
+    "-vf",
+    createFilter(width, height),
 
     "-an",
     "-sn",
     "-dn",
 
-    "-c:v", "libwebp",
+    "-c:v",
+    "libwebp",
 
-    "-lossless", "0",
+    "-lossless",
+    "0",
 
-    "-quality", String(quality),
+    "-quality",
+    String(quality),
 
-    "-compression_level", "6",
+    "-compression_level",
+    "6",
 
-    "-start_number", String(startNumber),
+    "-start_number",
+    String(startNumber),
 
     path.join(directory, "%04d.webp"),
   ]);
@@ -239,9 +217,8 @@ function extractVideo(
 // ==========================================
 
 function countFrames(directory) {
-  return fs.readdirSync(directory).filter(
-    (file) => /^\d+\.webp$/.test(file)
-  ).length;
+  return fs.readdirSync(directory).filter((file) => /^\d+\.webp$/.test(file))
+    .length;
 }
 
 // ==========================================
@@ -255,57 +232,18 @@ function extractSequence(name, settings) {
     recursive: true,
   });
 
-  console.log(`\nExtracting ${name} orbit frames...`);
-
-  extractVideo(
-    ORBIT_VIDEO,
-    directory,
-    settings.width,
-    settings.height,
-    settings.quality,
-    1
-  );
-
-  const orbitCount = countFrames(directory);
-
-  if (orbitCount === 0) {
-    throw new Error(
-      `No ${name} orbit frames generated.`
-    );
-  }
-
-  console.log(`Orbit frames: ${orbitCount}`);
-
-  console.log(
-    `Extracting ${name} walkthrough frames...`
-  );
-
+  console.log("Extracting " + name + " walkthrough frames...");
   extractVideo(
     WALKTHROUGH_VIDEO,
     directory,
     settings.width,
     settings.height,
     settings.quality,
-    orbitCount + 1
+    1,
   );
-
   const totalCount = countFrames(directory);
-
-  const walkthroughCount =
-    totalCount - orbitCount;
-
-  if (walkthroughCount === 0) {
-    throw new Error(
-      `No ${name} walkthrough frames generated.`
-    );
-  }
-
-  return {
-    directory,
-    orbitCount,
-    walkthroughCount,
-    totalCount,
-  };
+  if (!totalCount) throw new Error("No walkthrough frames generated.");
+  return { directory, totalCount, walkthroughCount: totalCount };
 }
 
 // ==========================================
@@ -313,17 +251,17 @@ function extractSequence(name, settings) {
 // ==========================================
 
 function generatePoster(width, height) {
-  const temporaryPoster = path.join(
-    TEMP_DIR,
-    "poster.webp"
-  );
+  const temporaryPoster = path.join(TEMP_DIR, "poster.webp");
 
   runFFmpeg([
-    "-i", ORBIT_VIDEO,
+    "-i",
+    WALKTHROUGH_VIDEO,
 
-    "-map", "0:v:0",
+    "-map",
+    "0:v:0",
 
-    "-frames:v", "1",
+    "-frames:v",
+    "1",
 
     "-vf",
     [
@@ -332,11 +270,14 @@ function generatePoster(width, height) {
       "setsar=1",
     ].join(","),
 
-    "-c:v", "libwebp",
+    "-c:v",
+    "libwebp",
 
-    "-quality", String(POSTER_QUALITY),
+    "-quality",
+    String(POSTER_QUALITY),
 
-    "-compression_level", "6",
+    "-compression_level",
+    "6",
 
     temporaryPoster,
   ]);
@@ -358,10 +299,7 @@ function replaceFrames(source, destination) {
 
   for (const file of fs.readdirSync(destination)) {
     if (/^\d+\.webp$/.test(file)) {
-      fs.rmSync(
-        path.join(destination, file),
-        { force: true }
-      );
+      fs.rmSync(path.join(destination, file), { force: true });
     }
   }
 
@@ -400,52 +338,27 @@ function formatMB(bytes) {
 // ==========================================
 
 try {
-  verifyFile(ORBIT_VIDEO);
   verifyFile(WALKTHROUGH_VIDEO);
 
-  const orbitInfo = getVideoInfo(ORBIT_VIDEO);
+  const walkthroughInfo = getVideoInfo(WALKTHROUGH_VIDEO);
 
-  const walkthroughInfo = getVideoInfo(
-    WALKTHROUGH_VIDEO
-  );
-
-  printVideoInfo("ORBIT VIDEO", orbitInfo);
-
-  printVideoInfo(
-    "WALKTHROUGH VIDEO",
-    walkthroughInfo
-  );
+  printVideoInfo("WALKTHROUGH VIDEO", walkthroughInfo);
 
   // Avoid unnecessarily upscaling low-resolution
   // source footage.
 
-  const sourceWidth = Math.min(
-    orbitInfo.width,
-    walkthroughInfo.width
-  );
+  const sourceWidth = walkthroughInfo.width;
 
-  const sourceHeight = Math.min(
-    orbitInfo.height,
-    walkthroughInfo.height
-  );
+  const sourceHeight = walkthroughInfo.height;
 
-  const maxNativeWidth = Math.min(
-    sourceWidth,
-    sourceHeight * (16 / 9)
-  );
+  const maxNativeWidth = Math.min(sourceWidth, sourceHeight * (16 / 9));
 
   function getOutputSettings(settings) {
-    const width = Math.floor(
-      Math.min(
-        settings.width,
-        maxNativeWidth
-      ) / 32
-    ) * 32;
+    const width =
+      Math.floor(Math.min(settings.width, maxNativeWidth) / 32) * 32;
 
     if (width < 32) {
-      throw new Error(
-        "Source video resolution is too small."
-      );
+      throw new Error("Source video resolution is too small.");
     }
 
     return {
@@ -455,72 +368,44 @@ try {
     };
   }
 
-  const desktopSettings =
-    getOutputSettings(DESKTOP);
+  const desktopSettings = getOutputSettings(DESKTOP);
 
-  const mobileSettings =
-    getOutputSettings(MOBILE);
+  const mobileSettings = getOutputSettings(MOBILE);
 
   console.log("\nOUTPUT SETTINGS");
   console.log("------------------------------");
 
-  console.log(
-    `Desktop: ${desktopSettings.width} × ${desktopSettings.height}`
-  );
+  console.log(`Desktop: ${desktopSettings.width} × ${desktopSettings.height}`);
 
-  console.log(
-    `Mobile: ${mobileSettings.width} × ${mobileSettings.height}`
-  );
+  console.log(`Mobile: ${mobileSettings.width} × ${mobileSettings.height}`);
 
-  console.log(
-    `Desktop quality: ${desktopSettings.quality}`
-  );
+  console.log(`Desktop quality: ${desktopSettings.quality}`);
 
-  console.log(
-    `Mobile quality: ${mobileSettings.quality}`
-  );
+  console.log(`Mobile quality: ${mobileSettings.quality}`);
 
   console.log(`FPS: ${FPS}`);
 
   // Generate both sequences before modifying
   // existing public assets.
 
-  const desktop = extractSequence(
-    "desktop",
-    desktopSettings
-  );
+  const desktop = extractSequence("desktop", desktopSettings);
 
-  const mobile = extractSequence(
-    "mobile",
-    mobileSettings
-  );
+  const mobile = extractSequence("mobile", mobileSettings);
 
   if (
     desktop.totalCount !== mobile.totalCount ||
-    desktop.orbitCount !== mobile.orbitCount ||
     desktop.walkthroughCount !== mobile.walkthroughCount
   ) {
-    throw new Error(
-      "Desktop and mobile frame count mismatch."
-    );
+    throw new Error("Desktop and mobile frame count mismatch.");
   }
 
   console.log("\nGenerating hero poster...");
 
-  const poster = generatePoster(
-    desktopSettings.width,
-    desktopSettings.height
-  );
+  const poster = generatePoster(desktopSettings.width, desktopSettings.height);
 
-  replaceFrames(
-    desktop.directory,
-    DESKTOP_DIR
-  );
+  replaceFrames(desktop.directory, DESKTOP_DIR);
 
-  replaceFrames(
-    mobile.directory,
-    MOBILE_DIR
-  );
+  replaceFrames(mobile.directory, MOBILE_DIR);
 
   fs.mkdirSync(path.dirname(POSTER_PATH), {
     recursive: true,
@@ -528,74 +413,37 @@ try {
 
   fs.copyFileSync(poster, POSTER_PATH);
 
-  const desktopSize = getDirectorySize(
-    DESKTOP_DIR
-  );
+  const desktopSize = getDirectorySize(DESKTOP_DIR);
 
-  const mobileSize = getDirectorySize(
-    MOBILE_DIR
-  );
-
-  const orbitEnd =
-    desktop.orbitCount /
-    Math.max(1, desktop.totalCount - 1);
+  const mobileSize = getDirectorySize(MOBILE_DIR);
 
   console.log("\n================================");
   console.log("LOTUS ANIMATION READY");
   console.log("================================");
 
-  console.log(
-    `Orbit frames: ${desktop.orbitCount}`
-  );
+  console.log(`Walkthrough frames: ${desktop.walkthroughCount}`);
 
-  console.log(
-    `Walkthrough frames: ${desktop.walkthroughCount}`
-  );
+  console.log(`Desktop frames: ${desktop.totalCount}`);
 
-  console.log(
-    `Desktop frames: ${desktop.totalCount}`
-  );
+  console.log(`Mobile frames: ${mobile.totalCount}`);
 
-  console.log(
-    `Mobile frames: ${mobile.totalCount}`
-  );
+  console.log(`Total images: ${desktop.totalCount + mobile.totalCount}`);
 
-  console.log(
-    `Total images: ${desktop.totalCount + mobile.totalCount}`
-  );
+  console.log(`Desktop storage: ${formatMB(desktopSize)} MB`);
 
-  console.log(
-    `Desktop storage: ${formatMB(desktopSize)} MB`
-  );
+  console.log(`Mobile storage: ${formatMB(mobileSize)} MB`);
 
-  console.log(
-    `Mobile storage: ${formatMB(mobileSize)} MB`
-  );
-
-  console.log(
-    `Total storage: ${formatMB(desktopSize + mobileSize)} MB`
-  );
+  console.log(`Total storage: ${formatMB(desktopSize + mobileSize)} MB`);
 
   console.log("\nUpdate src/constants/animation.ts:");
 
-  console.log(
-    `frameCount: ${desktop.totalCount},`
-  );
-
-  console.log(
-    `orbitEnd: ${orbitEnd.toFixed(6)},`
-  );
+  console.log(`frameCount: ${desktop.totalCount},`);
 
   console.log("================================\n");
-
 } catch (error) {
-  console.error(
-    "\nProcessing failed:",
-    error.message
-  );
+  console.error("\nProcessing failed:", error.message);
 
   process.exitCode = 1;
-
 } finally {
   fs.rmSync(TEMP_DIR, {
     recursive: true,

@@ -6,7 +6,7 @@ import Image from "next/image";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import useReducedMotion from "@/hooks/useReducedMotion";
 
-import { WALKTHROUGH_CONFIG, ORBIT_CONFIG } from "@/constants/animation";
+import { WALKTHROUGH_CONFIG } from "@/constants/animation";
 
 import { useAnimationStore } from "@/store/animationStore";
 
@@ -126,7 +126,7 @@ export default function HotelExperience() {
     >
       {/* Static poster underneath canvas */}
       <Image
-        src={ORBIT_CONFIG.poster}
+        src={WALKTHROUGH_CONFIG.poster}
         alt="LOTUS luxury hotel exterior"
         fill
         preload

@@ -294,13 +294,11 @@ export default function WalkthroughCanvas({
       const phase: AnimationPhase =
         progress === 0
           ? "hero"
-          : progress < ANIMATION_TRANSITIONS.orbitEnd
-            ? "orbit"
-            : progress < ANIMATION_TRANSITIONS.receptionRevealStart
-              ? "walkthrough"
-              : progress < 1
-                ? "reception"
-                : "completed";
+          : progress < ANIMATION_TRANSITIONS.receptionRevealStart
+            ? "walkthrough"
+            : progress < 1
+              ? "reception"
+              : "completed";
       const store = useAnimationStore.getState();
       if (lastPhase.current !== phase) {
         lastPhase.current = phase;
