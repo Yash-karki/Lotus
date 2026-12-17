@@ -1,25 +1,57 @@
-﻿export const metadata = { title: "Offers" };
+﻿export const metadata = { title: "Longer stays" };
+import { Intro, Photo, More } from "@/components/Editorial";
 import { offers } from "@/data/stay";
-import { Intro, Spread, More } from "@/components/Editorial";
 export default function Offers() {
   return (
     <main className="paper">
-      <Intro label="Stay a little longer" title="Offers">
-        Plan your dates to see the savings on our sample rates.
+      <Intro label="Longer stays" title="Keep the room a little longer.">
+        Leave another morning free. These offers apply automatically when your
+        dates qualify.
       </Intro>
-      <div className="wrap spreads">
-        {offers.map((a, i) => (
-          <Spread
-            key={a.photo}
-            photo={a.photo}
-            label={a.nights + " nights or more"}
-            title={a.name}
-            text={a.text}
-            priority={!i}
-          >
-            <More to={"/booking?nights=" + a.nights}>Plan this stay</More>
-          </Spread>
+      <section className="wrap offerEditorial">
+        {offers.map((o, i) => (
+          <article key={o.name}>
+            <Photo
+              photo={i ? "executive" : "coffee"}
+              name={o.name}
+              priority={!i}
+            />
+            <div>
+              <div className="caption">
+                <span>Stay offer / 0{i + 1}</span>
+                <span>{o.nights}+ nights</span>
+              </div>
+              <h2>{o.name}</h2>
+              <p>{o.text}</p>
+              <dl className="serviceTimes">
+                <div>
+                  <dt>Room saving</dt>
+                  <dd>{o.percent}%</dd>
+                </div>
+                <div>
+                  <dt>Included</dt>
+                  <dd>Daily breakfast</dd>
+                </div>
+                <div>
+                  <dt>Room choice</dt>
+                  <dd>All rooms & suites</dd>
+                </div>
+              </dl>
+              <More to={"/booking?nights=" + o.nights}>
+                Plan {o.nights} nights
+              </More>
+            </div>
+          </article>
         ))}
+      </section>
+      <div className="wrap offerNotes">
+        <h3>A few details</h3>
+        <p>
+          Offers use illustrative room rates. The best eligible discount
+          applies, and offers cannot be combined. Confirm availability and final
+          pricing with the hotel.
+        </p>
+        <More to="/cancellation-policy">Cancellation information</More>
       </div>
     </main>
   );

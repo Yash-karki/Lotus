@@ -44,6 +44,39 @@ export default async function Room(props: Props) {
           <More to={"/booking?room=" + r.slug}>Plan a stay</More>
         </div>
       </section>
+      <section className="wrap roomFacts roomDetailFacts">
+        <span>Arrival from 2 pm</span>
+        <span>Departure by noon</span>
+        <span>Breakfast included</span>
+        <Link href="/faq">Guest questions ?</Link>
+      </section>
+      <section className="wrap roomEdit">
+        <div className="editorHeading">
+          <div>
+            <p className="kicker">Also in the house</p>
+            <h2>Another room to consider.</h2>
+          </div>
+          <More to="/rooms">The full collection</More>
+        </div>
+        <div className="roomPair">
+          {rooms
+            .filter((room) => room.slug !== r.slug)
+            .slice(0, 2)
+            .map((room) => (
+              <article key={room.slug}>
+                <Link href={"/rooms/" + room.slug}>
+                  <Photo {...room} />
+                </Link>
+                <div className="caption">
+                  <span>{room.area} m?</span>
+                  <span>Up to {room.guests} guests</span>
+                </div>
+                <h3>{room.name}</h3>
+                <More to={"/rooms/" + room.slug}>View room</More>
+              </article>
+            ))}
+        </div>
+      </section>
     </main>
   );
 }

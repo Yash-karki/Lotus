@@ -825,3 +825,430 @@ dialog .pager {
     transition: none;
   }
 }
+/* Static editorial layouts outside the walkthrough. */
+.spread {
+  animation: none;
+}
+.photo img,
+.more svg {
+  transition: none;
+}
+:is(button, a):hover > .photo img,
+.more:hover svg {
+  transform: none;
+}
+.paper .intro {
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 48px;
+}
+.paper .intro h1 {
+  max-width: 12ch;
+}
+.houseIntro {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 8vw;
+  padding: 100px 0 110px;
+  align-items: end;
+  border-bottom: 1px solid var(--rule);
+}
+.paper .houseIntro h2 {
+  font-size: clamp(44px, 4.7vw, 78px);
+  line-height: 1.08;
+  margin-bottom: 0;
+}
+.houseIntro em {
+  color: #766146;
+}
+.houseNote {
+  padding-bottom: 8px;
+}
+.editorHeading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 45px;
+}
+.editorHeading h2 {
+  margin-bottom: 0 !important;
+}
+.roomEdit {
+  padding-block: 90px 110px;
+}
+.roomPair {
+  display: grid;
+  grid-template-columns: 1.23fr 1fr;
+  gap: 5vw;
+  align-items: start;
+}
+.roomPair article:last-child {
+  margin-top: 90px;
+}
+.roomPair article:first-child .photo {
+  aspect-ratio: 1.22;
+}
+.roomPair article:last-child .photo {
+  aspect-ratio: 0.96;
+}
+.caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  margin: 20px 0;
+  color: #685e4d;
+}
+.roomPair h3 {
+  font: 500 clamp(34px, 3.3vw, 53px)/1.05 var(--serif);
+  margin: 20px 0;
+  letter-spacing: -0.03em;
+}
+.diningEdit {
+  background: #352e25;
+  color: #eee6d9;
+  padding-block: 90px;
+}
+.diningGrid {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 9vw;
+  align-items: center;
+}
+.diningGrid .photo {
+  aspect-ratio: 0.95;
+}
+.paper .diningEdit p,
+.diningEdit .kicker {
+  color: #ded1bb;
+}
+.diningEdit em {
+  color: #d3b987;
+}
+.diningEdit .more {
+  border-color: #a8997d;
+}
+.serviceTimes {
+  margin-top: 32px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.serviceTimes > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+}
+.serviceTimes dd {
+  text-align: right;
+}
+.diningEdit .serviceTimes > div {
+  border-color: #746957;
+}
+figure {
+  margin: 0;
+}
+figcaption {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  margin-top: 14px;
+}
+.quietEdit {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 8vw;
+  padding-block: 110px;
+  align-items: center;
+}
+.quietEdit .photo {
+  aspect-ratio: 1.15;
+}
+.stayStrip {
+  display: grid;
+  grid-template-columns: 0.55fr 1.2fr 1fr;
+  gap: 4vw;
+  padding-block: 55px 80px;
+  border-top: 1px solid var(--rule);
+  align-items: center;
+}
+.paper .stayStrip h2 {
+  font-size: clamp(40px, 4vw, 65px);
+}
+.roomFacts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 32px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.roomDirectory {
+  padding-bottom: 90px;
+}
+.roomDirectory article {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  background: #eee7db;
+  margin-bottom: 50px;
+}
+.roomDirectory article > a {
+  display: block;
+  min-width: 0;
+}
+.roomDirectory .photo {
+  min-height: 100%;
+  aspect-ratio: 1.12;
+}
+.roomInformation {
+  padding: 40px;
+}
+.paper .roomInformation h2 {
+  font-size: clamp(36px, 3.5vw, 56px);
+}
+.roomInformation .caption {
+  margin-top: 0;
+}
+.roomInformation p {
+  font-size: 15px !important;
+}
+.roomBottom {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 25px;
+}
+.roomBottom small {
+  display: block;
+  font-size: 11px;
+  margin-top: 6px;
+  color: #655d50;
+}
+.roomBottom strong {
+  font-weight: 500;
+  font-size: 21px;
+}
+.roomBottom .more {
+  margin: 0;
+}
+.amenitiesLead {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 7vw;
+  align-items: center;
+  padding-bottom: 90px;
+}
+.amenitiesLead .photo {
+  aspect-ratio: 1.15;
+}
+.hours {
+  display: block;
+  margin-top: 28px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.amenitiesLedger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3vw;
+  padding-bottom: 90px;
+}
+.amenitiesLedger article {
+  border-top: 1px solid var(--rule);
+}
+.amenitiesLedger .photo {
+  aspect-ratio: 0.85;
+}
+.paper .amenitiesLedger h2 {
+  font-size: 39px;
+}
+.amenitiesLedger p {
+  font-size: 15px !important;
+}
+.offerEditorial {
+  padding-bottom: 30px;
+}
+.offerEditorial article {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  border-top: 1px solid var(--rule);
+  gap: 7vw;
+  padding-block: 40px 65px;
+}
+.offerEditorial .photo {
+  aspect-ratio: 1.1;
+}
+.offerEditorial article > div {
+  padding: 10px 0;
+}
+.paper .offerEditorial h2 {
+  font-size: clamp(40px, 4.5vw, 68px);
+}
+.offerNotes {
+  border-top: 1px solid var(--rule);
+  padding-block: 40px 80px;
+}
+.offerNotes h3 {
+  font-size: 32px;
+  margin-bottom: 15px;
+}
+.houseStory {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10vw;
+  padding-block: 90px;
+  align-items: start;
+}
+.houseStory > div:first-child {
+  border-top: 1px solid var(--rule);
+  padding-top: 30px;
+}
+.houseStory h2 {
+  font-size: clamp(40px, 4.5vw, 70px) !important;
+}
+.houseStory .photo {
+  aspect-ratio: 0.96;
+}
+.houseStory p + p {
+  margin-top: 22px;
+}
+.houseStory figure {
+  margin-top: 45px;
+}
+@media (max-width: 1000px) {
+  .roomInformation {
+    padding: 28px;
+  }
+  .amenitiesLedger {
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+  }
+  .amenitiesLedger article:last-child {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 35px;
+  }
+  .amenitiesLedger article:last-child .caption {
+    grid-column: span 2;
+  }
+  .amenitiesLedger article:last-child .photo {
+    grid-row: span 2;
+    aspect-ratio: 1.3;
+  }
+  .stayStrip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stayStrip > .kicker {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 700px) {
+  .houseIntro,
+  .roomPair,
+  .diningGrid,
+  .quietEdit,
+  .roomDirectory article,
+  .amenitiesLead,
+  .amenitiesLedger,
+  .offerEditorial article,
+  .houseStory,
+  .stayStrip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+  .houseIntro,
+  .roomEdit,
+  .quietEdit,
+  .houseStory {
+    padding-block: 60px;
+  }
+  .roomPair article:last-child {
+    margin-top: 20px;
+  }
+  .editorHeading {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .editorHeading .more {
+    margin-top: 0;
+  }
+  .diningEdit {
+    padding-block: 55px;
+  }
+  .diningGrid .photo {
+    aspect-ratio: 1.1;
+  }
+  .stayStrip > .kicker {
+    grid-column: auto;
+  }
+  .stayStrip {
+    padding-block: 35px 55px;
+    gap: 10px;
+  }
+  .roomDirectory article {
+    gap: 0;
+  }
+  .roomDirectory .photo {
+    min-height: 0;
+    aspect-ratio: 1.2;
+  }
+  .roomInformation {
+    padding: 26px 22px;
+  }
+  .roomFacts {
+    justify-content: start;
+    gap: 15px 25px;
+    font-size: 11px;
+  }
+  .amenitiesLedger article:last-child {
+    display: block;
+    grid-column: auto;
+  }
+  .amenitiesLedger .photo {
+    aspect-ratio: 1.2;
+  }
+  .offerEditorial article {
+    gap: 22px;
+    padding-bottom: 35px;
+  }
+  .houseStory figure {
+    margin-top: 0;
+  }
+}
+.contactEditorial {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 8vw;
+  padding-bottom: 90px;
+}
+.contactEditorial .photo {
+  aspect-ratio: 1.4;
+}
+.contactEditorial h2 {
+  font-size: clamp(38px, 4vw, 60px) !important;
+}
+.contactEditorial > div > a:not(.more) {
+  display: block;
+  margin-top: 15px;
+}
+.roomDetailFacts {
+  padding-top: 25px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+@media (max-width: 700px) {
+  .contactEditorial {
+    grid-template-columns: 1fr;
+    gap: 55px;
+    padding-bottom: 60px;
+  }
+}
